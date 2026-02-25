@@ -49,24 +49,33 @@ echo "[*] Backing up and configuring sysctl..."
 
 # 备份 sysctl.conf
 if [ -f /etc/sysctl.conf ]; then
-    cp /etc/sysctl.conf /etc/sysctl.conf.bak.$(date +%F-%T)
+    mv /etc/sysctl.conf /etc/sysctl.conf.bak.$(date +%F-%T)
 fi
 
 # 优化部分tcp参数
 cat >/etc/sysctl.d/99-tcp-tuning.conf <<EOF
-fs.file-max = 524288
-net.ipv4.tcp_congestion_control = bbr
+#fs.file-max = 524288
 net.core.default_qdisc = fq
+net.ipv4.tcp_congestion_control = bbr
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.ipv4.tcp_rmem = 4096 131072 8388608
+net.ipv4.tcp_wmem = 4096 65536 8388608
+net.ipv4.tcp_moderate_rcvbuf = 1
+net.ipv4.tcp_mtu_probing = 1
 net.ipv4.tcp_slow_start_after_idle = 0
-#net.ipv4.tcp_mtu_probing = 1
-net.ipv4.tcp_rmem = 8192 262144 536870912
-net.ipv4.tcp_wmem = 4096 16384 536870912
-net.ipv4.tcp_adv_win_scale = -2
 net.ipv4.tcp_notsent_lowat = 131072
+net.ipv4.tcp_tw_reuse = 1
+#net.ipv4.tcp_fastopen = 3
+#net.ipv4.tcp_adv_win_scale = -2
+#net.core.netdev_max_backlog = 4096
+#net.ipv4.tcp_max_syn_backlog = 4096
+#net.core.somaxconn = 4096
 #net.ipv6.conf.all.disable_ipv6 = 1
 #net.ipv6.conf.default.disable_ipv6 = 1
 #net.ipv6.conf.lo.disable_ipv6 = 1
 #net.ipv4.ip_forward = 1
+#net.mptcp.enabled = 0
 EOF
 
 # 加载 sysctl
