@@ -12,6 +12,7 @@ jobs:
       matrix:
         jobs:
           - { goos: linux, goarch: amd64, goamd64: v3, output: amd64-v3 }
+          - { goos: linux, goarch: amd64, goamd64: v2, output: amd64-v2 }
 
     steps:
       - name: Get latest environment variables
